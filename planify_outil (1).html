@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLANIFY — Ton objectif, ton plan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#172033;font-family:Arial,sans-serif}
+main{max-width:760px;margin:40px auto;padding:0 18px}.brand{color:#5267e8;font-weight:bold;letter-spacing:3px}
+h1{font-size:clamp(32px,6vw,48px);margin:14px 0 8px}.intro{color:#667085;line-height:1.6}
+.panel{background:white;border:1px solid #e6e9f2;border-radius:18px;padding:22px;margin-top:22px}
+label{display:block;font-weight:bold;margin:16px 0 7px}input,select{width:100%;padding:13px;border:1px solid #d9deea;border-radius:10px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{border:0;border-radius:10px;padding:13px 17px;font-weight:bold;cursor:pointer}
+.primary{background:#5267e8;color:white;width:100%;margin-top:20px}.secondary{background:#eef0ff;color:#3446c7}
+#result{display:none}.step{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #e6e9f2}.step input{width:18px;margin-top:3px}.step p{margin:5px 0;color:#667085;line-height:1.5}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<div class="brand">PLANIFY</div>
+<h1>Ton objectif mérite un plan.</h1>
+<p class="intro">Décris ce que tu veux accomplir. PLANIFY te propose un parcours simple, étape par étape.</p>
+<section class="panel">
+<form id="planner">
+<label for="goal">Quel est ton objectif ?</label>
+<input id="goal" required maxlength="120" placeholder="Ex. apprendre l’anglais, organiser mon bureau…">
+<div class="grid">
+<div><label for="duration">Sur quelle durée ?</label><select id="duration"><option value="7">7 jours</option><option value="14">14 jours</option><option value="30">30 jours</option></select></div>
+<div><label for="minutes">Temps par jour</label><select id="minutes"><option>10 minutes</option><option selected>20 minutes</option><option>30 minutes</option><option>1 heure</option></select></div>
+<div><label for="kind">Type d’objectif</label><select id="kind"><option value="learn">Apprendre quelque chose</option><option value="project">Réaliser un projet</option><option value="organize">M’organiser</option><option value="habit">Créer une habitude</option><option value="other">Autre</option></select></div>
+<div><label for="level">Ton niveau</label><select id="level"><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option></select></div>
+</div>
+<button class="primary" type="submit">Créer mon plan</button>
+</form></section>
+<section id="result" class="panel"><h2>Ton plan d’action</h2><p id="summary"></p><div id="steps"></div><button class="secondary" id="copy">Copier le plan</button> <button class="secondary" id="reset">Nouvel objectif</button></section>
+</main>
+<script>
+const templates={
+learn:["Définis précisément ce que tu veux apprendre.","Découvre les bases avec une ressource adaptée.","Pratique une première compétence.","Revois ce que tu as appris et note tes questions.","Fais un exercice sans regarder la solution.","Consolide les points difficiles.","Fais le bilan et choisis la prochaine étape."],
+project:["Décris le résultat final souhaité.","Découpe le projet en petites tâches.","Rassemble les informations nécessaires.","Réalise une première version simple.","Vérifie ce qui fonctionne et ce qui manque.","Améliore ta version.","Finalise le projet et note les suites possibles."],
+organize:["Note tout ce que tu dois organiser.","Choisis tes trois priorités.","Prépare un système simple pour t’organiser.","Classe les éléments par catégorie.","Planifie les prochaines tâches.","Fais le point et ajuste.","Fais le bilan et garde ce qui fonctionne."],
+habit:["Choisis un geste très simple et un moment précis.","Prépare ce qui facilitera le démarrage.","Essaie la version la plus facile de ton habitude.","Répète au même moment.","Prévois une solution pour les jours chargés.","Continue et ajuste ton habitude.","Fais le bilan et fixe la suite."],
+other:["Décris le résultat que tu aimerais obtenir.","Transforme ton objectif en petites étapes.","Commence par la tâche la plus simple.","Continue avec une deuxième étape.","Vérifie tes progrès.","Avance sur la tâche la plus utile.","Fais le bilan et décide de la prochaine action."]
+};
+const form=document.querySelector("#planner"),result=document.querySelector("#result");
+form.addEventListener("submit",e=>{
+e.preventDefault();const goal=document.querySelector("#goal").value.trim(),days=+document.querySelector("#duration").value,kind=document.querySelector("#kind").value,level=document.querySelector("#level").value,mins=document.querySelector("#minutes").value;
+const base=templates[kind],count=days===7?7:days===14?7:10,steps=document.querySelector("#steps");steps.innerHTML="";
+document.querySelector("#summary").textContent=`Objectif : ${goal} · ${days} jours · ${mins} par jour · Niveau : ${level}`;
+for(let i=0;i<count;i++){const day=Math.floor(i*days/count)+1,item=document.createElement("div");item.className="step";const check=document.createElement("input");check.type="checkbox";const content=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("p");title.textContent=`Jour ${day} — Étape ${i+1}`;desc.textContent=base[i%base.length]+" Adapte cette étape à ton objectif et avance à ton rythme.";content.append(title,desc);item.append(check,content);steps.append(item)}
+result.style.display="block";result.scrollIntoView({behavior:"smooth"});
+});
+document.querySelector("#reset").onclick=()=>{result.style.display="none";form.reset();window.scrollTo({top:0,behavior:"smooth"})};
+document.querySelector("#copy").onclick=async()=>{const text=[document.querySelector("#summary").textContent,...[...document.querySelectorAll("#steps .step")].map(x=>x.innerText)].join("\n");try{await navigator.clipboard.writeText(text);alert("Plan copié !")}catch{alert("La copie automatique n’est pas disponible dans ce navigateur.")}};
+</script></body></html>
